@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.reading.ReadPlanMapper">
+    <resultMap type="ReadPlan" id="ReadPlanResult">
+        <id property="planId" column="plan_id"/>
+        <result property="planName" column="plan_name"/>
+        <result property="gradeLevel" column="grade_level"/>
+        <result property="subject" column="subject"/>
+        <result property="startDate" column="start_date"/>
+        <result property="endDate" column="end_date"/>
+        <result property="dueType" column="due_type"/>
+        <result property="requirement" column="requirement"/>
+        <result property="studentScope" column="student_scope"/>
+        <result property="status" column="status"/>
+        <result property="taskCount" column="task_count"/>
+        <result property="finishedCount" column="finished_count"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <sql id="selectReadPlanVo">
+        select p.plan_id, p.plan_name, p.grade_level, p.subject, p.start_date, p.end_date,
+               p.due_type, p.requirement, p.student_scope, p.status,
+               (select count(1) from read_plan_task t where t.plan_id = p.plan_id) as task_count,
+               (select count(1) from read_checkin c where c.plan_id = p.plan_id and c.completion_status in ('done','late')) as finished_count,
+               p.create_by, p.create_time, p.update_by, p.update_time, p.remark
+        from read_plan p
+    </sql>
+
+    <select id="selectReadPlanList" parameterType="ReadPlan" resultMap="ReadPlanResult">
+        <include refid="selectReadPlanVo"/>
+        <where>
+            <if test="planName != null and planName != ''">and p.plan_name like concat('%', #{planName}, '%')</if>
+            <if test="gradeLevel != null and gradeLevel != ''">and p.grade_level = #{gradeLevel}</if>
+            <if test="subject != null and subject != ''">and p.subject = #{subject}</if>
+            <if test="dueType != null and dueType != ''">and p.due_type = #{dueType}</if>
+            <if test="status != null and status != ''">and p.status = #{status}</if>
+        </where>
+        order by p.start_date desc, p.plan_id desc
+    </select>
+
+    <select id="selectReadPlanById" parameterType="Long" resultMap="ReadPlanResult">
+        <include refid="selectReadPlanVo"/>
+        where p.plan_id = #{planId}
+    </select>
+
+    <insert id="insertReadPlan" parameterType="ReadPlan" useGeneratedKeys="true" keyProperty="planId">
+        insert into read_plan
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="planName != null and planName != ''">plan_name,</if>
+            <if test="gradeLevel != null and gradeLevel != ''">grade_level,</if>
+            <if test="subject != null and subject != ''">subject,</if>
+            <if test="startDate != null">start_date,</if>
+            <if test="endDate != null">end_date,</if>
+            <if test="dueType != null">due_type,</if>
+            <if test="requirement != null">requirement,</if>
+            <if test="studentScope != null">student_scope,</if>
+            <if test="status != null">status,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="remark != null">remark,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="planName != null and planName != ''">#{planName},</if>
+            <if test="gradeLevel != null and gradeLevel != ''">#{gradeLevel},</if>
+            <if test="subject != null and subject != ''">#{subject},</if>
+            <if test="startDate != null">#{startDate},</if>
+            <if test="endDate != null">#{endDate},</if>
+            <if test="dueType != null">#{dueType},</if>
+            <if test="requirement != null">#{requirement},</if>
+            <if test="studentScope != null">#{studentScope},</if>
+            <if test="status != null">#{status},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="remark != null">#{remark},</if>
+        </trim>
+    </insert>
+
+    <update id="updateReadPlan" parameterType="ReadPlan">
+        update read_plan
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="planName != null and planName != ''">plan_name = #{planName},</if>
+            <if test="gradeLevel != null and gradeLevel != ''">grade_level = #{gradeLevel},</if>
+            <if test="subject != null and subject != ''">subject = #{subject},</if>
+            <if test="startDate != null">start_date = #{startDate},</if>
+            <if test="endDate != null">end_date = #{endDate},</if>
+            <if test="dueType != null">due_type = #{dueType},</if>
+            <if test="requirement != null">requirement = #{requirement},</if>
+            <if test="studentScope != null">student_scope = #{studentScope},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where plan_id = #{planId}
+    </update>
+
+    <delete id="deleteReadPlanByIds" parameterType="Long">
+        delete from read_plan where plan_id in
+        <foreach item="planId" collection="array" open="(" separator="," close=")">
+            #{planId}
+        </foreach>
+    </delete>
+</mapper>

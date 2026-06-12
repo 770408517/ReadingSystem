@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.reading.ReadPlanTaskMapper">
+    <resultMap type="ReadPlanTask" id="ReadPlanTaskResult">
+        <id property="taskId" column="task_id"/>
+        <result property="planId" column="plan_id"/>
+        <result property="planName" column="plan_name"/>
+        <result property="articleId" column="article_id"/>
+        <result property="taskTitle" column="task_title"/>
+        <result property="articleTitle" column="article_title"/>
+        <result property="subject" column="subject"/>
+        <result property="gradeLevel" column="grade_level"/>
+        <result property="requirement" column="requirement"/>
+        <result property="dueType" column="due_type"/>
+        <result property="dueDate" column="due_date"/>
+        <result property="followRequired" column="follow_required"/>
+        <result property="sortOrder" column="sort_order"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <sql id="selectReadPlanTaskVo">
+        select t.task_id, t.plan_id, p.plan_name, t.article_id, t.task_title, a.title as article_title,
+               p.subject, p.grade_level, t.requirement, t.due_type, t.due_date, t.follow_required,
+               t.sort_order, t.create_time, t.update_time
+        from read_plan_task t
+        left join read_plan p on p.plan_id = t.plan_id
+        left join read_article a on a.article_id = t.article_id
+    </sql>
+
+    <select id="selectReadPlanTaskList" parameterType="ReadPlanTask" resultMap="ReadPlanTaskResult">
+        <include refid="selectReadPlanTaskVo"/>
+        <where>
+            <if test="planId != null">and t.plan_id = #{planId}</if>
+            <if test="taskTitle != null and taskTitle != ''">and t.task_title like concat('%', #{taskTitle}, '%')</if>
+            <if test="articleId != null">and t.article_id = #{articleId}</if>
+            <if test="dueType != null and dueType != ''">and t.due_type = #{dueType}</if>
+        </where>
+        order by t.sort_order asc, t.task_id asc
+    </select>
+
+    <select id="selectReadPlanTaskById" parameterType="Long" resultMap="ReadPlanTaskResult">
+        <include refid="selectReadPlanTaskVo"/>
+        where t.task_id = #{taskId}
+    </select>
+
+    <insert id="insertReadPlanTask" parameterType="ReadPlanTask" useGeneratedKeys="true" keyProperty="taskId">
+        insert into read_plan_task
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="planId != null">plan_id,</if>
+            <if test="articleId != null">article_id,</if>
+            <if test="taskTitle != null and taskTitle != ''">task_title,</if>
+            <if test="requirement != null">requirement,</if>
+            <if test="dueType != null">due_type,</if>
+            <if test="dueDate != null">due_date,</if>
+            <if test="followRequired != null">follow_required,</if>
+            <if test="sortOrder != null">sort_order,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="planId != null">#{planId},</if>
+            <if test="articleId != null">#{articleId},</if>
+            <if test="taskTitle != null and taskTitle != ''">#{taskTitle},</if>
+            <if test="requirement != null">#{requirement},</if>
+            <if test="dueType != null">#{dueType},</if>
+            <if test="dueDate != null">#{dueDate},</if>
+            <if test="followRequired != null">#{followRequired},</if>
+            <if test="sortOrder != null">#{sortOrder},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateReadPlanTask" parameterType="ReadPlanTask">
+        update read_plan_task
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="planId != null">plan_id = #{planId},</if>
+            <if test="articleId != null">article_id = #{articleId},</if>
+            <if test="taskTitle != null and taskTitle != ''">task_title = #{taskTitle},</if>
+            <if test="requirement != null">requirement = #{requirement},</if>
+            <if test="dueType != null">due_type = #{dueType},</if>
+            <if test="dueDate != null">due_date = #{dueDate},</if>
+            <if test="followRequired != null">follow_required = #{followRequired},</if>
+            <if test="sortOrder != null">sort_order = #{sortOrder},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where task_id = #{taskId}
+    </update>
+
+    <delete id="deleteReadPlanTaskByIds" parameterType="Long">
+        delete from read_plan_task where task_id in
+        <foreach item="taskId" collection="array" open="(" separator="," close=")">
+            #{taskId}
+        </foreach>
+    </delete>
+
+    <delete id="deleteReadPlanTaskByPlanIds" parameterType="Long">
+        delete from read_plan_task where plan_id in
+        <foreach item="planId" collection="array" open="(" separator="," close=")">
+            #{planId}
+        </foreach>
+    </delete>
+</mapper>

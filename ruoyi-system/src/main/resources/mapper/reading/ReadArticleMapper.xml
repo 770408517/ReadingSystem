@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.reading.ReadArticleMapper">
+
+    <resultMap type="ReadArticle" id="ReadArticleResult">
+        <id property="articleId" column="article_id"/>
+        <result property="title" column="title"/>
+        <result property="subject" column="subject"/>
+        <result property="gradeLevel" column="grade_level"/>
+        <result property="difficulty" column="difficulty"/>
+        <result property="articleType" column="article_type"/>
+        <result property="estimateMinutes" column="estimate_minutes"/>
+        <result property="content" column="content"/>
+        <result property="wordList" column="word_list"/>
+        <result property="questionJson" column="question_json"/>
+        <result property="demoText" column="demo_text"/>
+        <result property="demoAudioUrl" column="demo_audio_url"/>
+        <result property="speechVoiceUri" column="speech_voice_uri"/>
+        <result property="followEnabled" column="follow_enabled"/>
+        <result property="status" column="status"/>
+        <result property="sortOrder" column="sort_order"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <sql id="selectReadArticleVo">
+        select article_id, title, subject, grade_level, difficulty, article_type, estimate_minutes,
+               content, word_list, question_json, demo_text, demo_audio_url, speech_voice_uri, follow_enabled, status, sort_order, create_by, create_time,
+               update_by, update_time, remark
+        from read_article
+    </sql>
+
+    <select id="selectReadArticleList" parameterType="ReadArticle" resultMap="ReadArticleResult">
+        <include refid="selectReadArticleVo"/>
+        <where>
+            <if test="title != null and title != ''">and title like concat('%', #{title}, '%')</if>
+            <if test="subject != null and subject != ''">and subject = #{subject}</if>
+            <if test="gradeLevel != null and gradeLevel != ''">and grade_level = #{gradeLevel}</if>
+            <if test="difficulty != null and difficulty != ''">and difficulty = #{difficulty}</if>
+            <if test="status != null and status != ''">and status = #{status}</if>
+        </where>
+        order by sort_order asc, article_id desc
+    </select>
+
+    <select id="selectReadArticleById" parameterType="Long" resultMap="ReadArticleResult">
+        <include refid="selectReadArticleVo"/>
+        where article_id = #{articleId}
+    </select>
+
+    <insert id="insertReadArticle" parameterType="ReadArticle" useGeneratedKeys="true" keyProperty="articleId">
+        insert into read_article
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="title != null and title != ''">title,</if>
+            <if test="subject != null and subject != ''">subject,</if>
+            <if test="gradeLevel != null">grade_level,</if>
+            <if test="difficulty != null">difficulty,</if>
+            <if test="articleType != null">article_type,</if>
+            <if test="estimateMinutes != null">estimate_minutes,</if>
+            <if test="content != null and content != ''">content,</if>
+            <if test="wordList != null">word_list,</if>
+            <if test="questionJson != null">question_json,</if>
+            <if test="demoText != null">demo_text,</if>
+            <if test="demoAudioUrl != null">demo_audio_url,</if>
+            <if test="speechVoiceUri != null">speech_voice_uri,</if>
+            <if test="followEnabled != null">follow_enabled,</if>
+            <if test="status != null">status,</if>
+            <if test="sortOrder != null">sort_order,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="remark != null">remark,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="title != null and title != ''">#{title},</if>
+            <if test="subject != null and subject != ''">#{subject},</if>
+            <if test="gradeLevel != null">#{gradeLevel},</if>
+            <if test="difficulty != null">#{difficulty},</if>
+            <if test="articleType != null">#{articleType},</if>
+            <if test="estimateMinutes != null">#{estimateMinutes},</if>
+            <if test="content != null and content != ''">#{content},</if>
+            <if test="wordList != null">#{wordList},</if>
+            <if test="questionJson != null">#{questionJson},</if>
+            <if test="demoText != null">#{demoText},</if>
+            <if test="demoAudioUrl != null">#{demoAudioUrl},</if>
+            <if test="speechVoiceUri != null">#{speechVoiceUri},</if>
+            <if test="followEnabled != null">#{followEnabled},</if>
+            <if test="status != null">#{status},</if>
+            <if test="sortOrder != null">#{sortOrder},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="remark != null">#{remark},</if>
+        </trim>
+    </insert>
+
+    <update id="updateReadArticle" parameterType="ReadArticle">
+        update read_article
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="title != null and title != ''">title = #{title},</if>
+            <if test="subject != null and subject != ''">subject = #{subject},</if>
+            <if test="gradeLevel != null">grade_level = #{gradeLevel},</if>
+            <if test="difficulty != null">difficulty = #{difficulty},</if>
+            <if test="articleType != null">article_type = #{articleType},</if>
+            <if test="estimateMinutes != null">estimate_minutes = #{estimateMinutes},</if>
+            <if test="content != null and content != ''">content = #{content},</if>
+            <if test="wordList != null">word_list = #{wordList},</if>
+            <if test="questionJson != null">question_json = #{questionJson},</if>
+            <if test="demoText != null">demo_text = #{demoText},</if>
+            <if test="demoAudioUrl != null">demo_audio_url = #{demoAudioUrl},</if>
+            <if test="speechVoiceUri != null">speech_voice_uri = #{speechVoiceUri},</if>
+            <if test="followEnabled != null">follow_enabled = #{followEnabled},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="sortOrder != null">sort_order = #{sortOrder},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where article_id = #{articleId}
+    </update>
+
+    <delete id="deleteReadArticleById" parameterType="Long">
+        delete from read_article where article_id = #{articleId}
+    </delete>
+
+    <delete id="deleteReadArticleByIds" parameterType="Long">
+        delete from read_article where article_id in
+        <foreach item="articleId" collection="array" open="(" separator="," close=")">
+            #{articleId}
+        </foreach>
+    </delete>
+</mapper>

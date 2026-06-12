@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.ruoyi.system.mapper.reading.ReadCheckinMapper">
+
+    <resultMap type="ReadCheckin" id="ReadCheckinResult">
+        <id property="checkinId" column="checkin_id"/>
+        <result property="planId" column="plan_id"/>
+        <result property="planName" column="plan_name"/>
+        <result property="taskId" column="task_id"/>
+        <result property="taskTitle" column="task_title"/>
+        <result property="studentId" column="student_id"/>
+        <result property="studentName" column="student_name"/>
+        <result property="gradeLevel" column="grade_level"/>
+        <result property="className" column="class_name"/>
+        <result property="articleId" column="article_id"/>
+        <result property="articleTitle" column="article_title"/>
+        <result property="subject" column="subject"/>
+        <result property="checkinDate" column="checkin_date"/>
+        <result property="completionStatus" column="completion_status"/>
+        <result property="readMode" column="read_mode"/>
+        <result property="durationSeconds" column="duration_seconds"/>
+        <result property="correctCount" column="correct_count"/>
+        <result property="totalCount" column="total_count"/>
+        <result property="pointsEarned" column="points_earned"/>
+        <result property="audioUrl" column="audio_url"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <resultMap type="ReadDashboard" id="ReadDashboardResult">
+        <result property="articleCount" column="article_count"/>
+        <result property="todayCheckinCount" column="today_checkin_count"/>
+        <result property="activeStudentCount" column="active_student_count"/>
+        <result property="pointsIssued" column="points_issued"/>
+        <result property="englishArticleCount" column="english_article_count"/>
+        <result property="chineseArticleCount" column="chinese_article_count"/>
+        <result property="averageAccuracy" column="average_accuracy"/>
+    </resultMap>
+
+    <sql id="selectReadCheckinVo">
+        select c.checkin_id, c.plan_id, p.plan_name, c.task_id, t.task_title, c.student_id,
+               c.student_name, c.grade_level, c.class_name, c.article_id, a.title as article_title,
+               c.subject, c.checkin_date, c.completion_status, c.read_mode, c.duration_seconds,
+               c.correct_count, c.total_count, c.points_earned, c.audio_url, c.create_time
+        from read_checkin c
+        left join read_article a on a.article_id = c.article_id
+        left join read_plan p on p.plan_id = c.plan_id
+        left join read_plan_task t on t.task_id = c.task_id
+    </sql>
+
+    <select id="selectReadCheckinList" parameterType="ReadCheckin" resultMap="ReadCheckinResult">
+        <include refid="selectReadCheckinVo"/>
+        <where>
+            <if test="planId != null">and c.plan_id = #{planId}</if>
+            <if test="taskId != null">and c.task_id = #{taskId}</if>
+            <if test="studentId != null">and c.student_id = #{studentId}</if>
+            <if test="studentName != null and studentName != ''">and c.student_name like concat('%', #{studentName}, '%')</if>
+            <if test="gradeLevel != null and gradeLevel != ''">and c.grade_level = #{gradeLevel}</if>
+            <if test="className != null and className != ''">and c.class_name like concat('%', #{className}, '%')</if>
+            <if test="subject != null and subject != ''">and c.subject = #{subject}</if>
+            <if test="articleId != null">and c.article_id = #{articleId}</if>
+            <if test="checkinDate != null">and c.checkin_date = #{checkinDate}</if>
+            <if test="readMode != null and readMode != ''">and c.read_mode = #{readMode}</if>
+            <if test="completionStatus != null and completionStatus != ''">and c.completion_status = #{completionStatus}</if>
+        </where>
+        order by c.checkin_date desc, c.checkin_id desc
+    </select>
+
+    <select id="selectReadCheckinById" parameterType="Long" resultMap="ReadCheckinResult">
+        <include refid="selectReadCheckinVo"/>
+        where c.checkin_id = #{checkinId}
+    </select>
+
+    <insert id="insertReadCheckin" parameterType="ReadCheckin" useGeneratedKeys="true" keyProperty="checkinId">
+        insert into read_checkin
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="planId != null">plan_id,</if>
+            <if test="taskId != null">task_id,</if>
+            <if test="studentId != null">student_id,</if>
+            <if test="studentName != null">student_name,</if>
+            <if test="gradeLevel != null">grade_level,</if>
+            <if test="className != null">class_name,</if>
+            <if test="articleId != null">article_id,</if>
+            <if test="subject != null">subject,</if>
+            <if test="checkinDate != null">checkin_date,</if>
+            <if test="completionStatus != null">completion_status,</if>
+            <if test="readMode != null">read_mode,</if>
+            <if test="durationSeconds != null">duration_seconds,</if>
+            <if test="correctCount != null">correct_count,</if>
+            <if test="totalCount != null">total_count,</if>
+            <if test="pointsEarned != null">points_earned,</if>
+            <if test="audioUrl != null">audio_url,</if>
+            <if test="createTime != null">create_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="planId != null">#{planId},</if>
+            <if test="taskId != null">#{taskId},</if>
+            <if test="studentId != null">#{studentId},</if>
+            <if test="studentName != null">#{studentName},</if>
+            <if test="gradeLevel != null">#{gradeLevel},</if>
+            <if test="className != null">#{className},</if>
+            <if test="articleId != null">#{articleId},</if>
+            <if test="subject != null">#{subject},</if>
+            <if test="checkinDate != null">#{checkinDate},</if>
+            <if test="completionStatus != null">#{completionStatus},</if>
+            <if test="readMode != null">#{readMode},</if>
+            <if test="durationSeconds != null">#{durationSeconds},</if>
+            <if test="correctCount != null">#{correctCount},</if>
+            <if test="totalCount != null">#{totalCount},</if>
+            <if test="pointsEarned != null">#{pointsEarned},</if>
+            <if test="audioUrl != null">#{audioUrl},</if>
+            <if test="createTime != null">#{createTime},</if>
+        </trim>
+    </insert>
+
+    <delete id="deleteReadCheckinById" parameterType="Long">
+        delete from read_checkin where checkin_id = #{checkinId}
+    </delete>
+
+    <update id="updateReadCheckin" parameterType="ReadCheckin">
+        update read_checkin
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="planId != null">plan_id = #{planId},</if>
+            <if test="taskId != null">task_id = #{taskId},</if>
+            <if test="studentId != null">student_id = #{studentId},</if>
+            <if test="studentName != null">student_name = #{studentName},</if>
+            <if test="gradeLevel != null">grade_level = #{gradeLevel},</if>
+            <if test="className != null">class_name = #{className},</if>
+            <if test="articleId != null">article_id = #{articleId},</if>
+            <if test="subject != null">subject = #{subject},</if>
+            <if test="checkinDate != null">checkin_date = #{checkinDate},</if>
+            <if test="completionStatus != null">completion_status = #{completionStatus},</if>
+            <if test="readMode != null">read_mode = #{readMode},</if>
+            <if test="durationSeconds != null">duration_seconds = #{durationSeconds},</if>
+            <if test="correctCount != null">correct_count = #{correctCount},</if>
+            <if test="totalCount != null">total_count = #{totalCount},</if>
+            <if test="pointsEarned != null">points_earned = #{pointsEarned},</if>
+            <if test="audioUrl != null">audio_url = #{audioUrl},</if>
+        </trim>
+        where checkin_id = #{checkinId}
+    </update>
+
+    <delete id="deleteReadCheckinByIds" parameterType="Long">
+        delete from read_checkin where checkin_id in
+        <foreach item="checkinId" collection="array" open="(" separator="," close=")">
+            #{checkinId}
+        </foreach>
+    </delete>
+
+    <select id="selectReadDashboard" resultMap="ReadDashboardResult">
+        select
+            (select count(1) from read_article where status = '0') as article_count,
+            (select count(1) from read_checkin where checkin_date = curdate()) as today_checkin_count,
+            (select count(distinct student_id) from read_checkin where checkin_date >= date_sub(curdate(), interval 30 day)) as active_student_count,
+            (select ifnull(sum(points_earned), 0) from read_checkin) as points_issued,
+            (select count(1) from read_article where subject = 'english' and status = '0') as english_article_count,
+            (select count(1) from read_article where subject = 'chinese' and status = '0') as chinese_article_count,
+            (select round(ifnull(sum(correct_count) / nullif(sum(total_count), 0), 0) * 100, 1) from read_checkin) as average_accuracy
+    </select>
+</mapper>
