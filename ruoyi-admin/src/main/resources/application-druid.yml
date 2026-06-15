@@ -7,7 +7,7 @@ spring:
             # 主库数据源
             master:
                 url: jdbc:mysql://localhost:3306/ry-vue?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=true&serverTimezone=GMT%2B8
-                username: userdev
+                username: root
                 password: userdev123
             # 从库数据源
             slave:
